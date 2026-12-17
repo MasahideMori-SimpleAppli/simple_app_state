@@ -1,3 +1,11 @@
+## 0.2.1 - 2026-12-18
+
+* Replaced deprecated `package:flutter/material.dart` imports with
+  `package:flutter/widgets.dart` in `SlotStatefulWidget`, `StateSlotBuilder`,
+  and `example/main.dart` for Flutter 3.47+ compatibility.
+* Added additional unit tests.
+* No runtime behavior changes.
+
 ## 0.2.0
 
 * Added `AppStateGroup` class for coordinated batch processing.

@@ -1,5 +1,5 @@
 import 'package:flutter/foundation.dart';
-import 'package:flutter/material.dart';
+import 'package:flutter/widgets.dart';
 import 'package:simple_app_state/simple_app_state.dart';
 
 ///////////////////////////////////////////////////////////////////////////////
@@ -48,7 +48,18 @@ class MyApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return const MaterialApp(home: CounterPage());
+    return WidgetsApp(
+      title: 'SimpleAppState Example',
+      color: const Color(0xFF2196F3),
+      home: const CounterPage(),
+      pageRouteBuilder: <T>(RouteSettings settings, WidgetBuilder builder) {
+        return PageRouteBuilder<T>(
+          settings: settings,
+          pageBuilder: (context, animation, secondaryAnimation) =>
+              builder(context),
+        );
+      },
+    );
   }
 }
 
@@ -77,38 +88,71 @@ class _CounterPageState extends SlotState<CounterPage> {
     final count = countSlot.get();
     final logs = logsSlot.get();
 
-    return Scaffold(
-      appBar: AppBar(title: const Text('SimpleAppState Example')),
-      body: Column(
-        children: [
-          const SizedBox(height: 32),
-          Text(
-            'Count: $count',
-            style: Theme.of(context).textTheme.headlineMedium,
+    return ColoredBox(
+      color: const Color(0xFFFFFFFF),
+      child: DefaultTextStyle(
+        style: const TextStyle(color: Color(0xFF000000), fontSize: 16),
+        child: SafeArea(
+          child: Column(
+            children: [
+              const Padding(
+                padding: EdgeInsets.all(16),
+                child: Text(
+                  'SimpleAppState Example',
+                  style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
+                ),
+              ),
+              const SizedBox(height: 16),
+              Text('Count: $count', style: const TextStyle(fontSize: 28)),
+              const SizedBox(height: 24),
+              GestureDetector(
+                onTap: () {
+                  appState.batch(() {
+                    countSlot.update((v) => v + 1);
+                    logsSlot.update((oldCopy) {
+                      oldCopy.add('Increment at ${DateTime.now()}');
+                      return oldCopy;
+                    });
+                  });
+                },
+                child: Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 20,
+                    vertical: 12,
+                  ),
+                  decoration: BoxDecoration(
+                    color: const Color(0xFF2196F3),
+                    borderRadius: BorderRadius.circular(8),
+                  ),
+                  child: const Text(
+                    'Increment (batched)',
+                    style: TextStyle(color: Color(0xFFFFFFFF)),
+                  ),
+                ),
+              ),
+              const SizedBox(height: 24),
+              const SizedBox(
+                height: 1,
+                width: double.infinity,
+                child: ColoredBox(color: Color(0xFFE0E0E0)),
+              ),
+              Expanded(
+                child: ListView.builder(
+                  itemCount: logs.length,
+                  itemBuilder: (context, index) {
+                    return Padding(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 16,
+                        vertical: 8,
+                      ),
+                      child: Text(logs[index]),
+                    );
+                  },
+                ),
+              ),
+            ],
           ),
-          const SizedBox(height: 24),
-          ElevatedButton(
-            onPressed: () {
-              appState.batch(() {
-                countSlot.update((v) => v + 1);
-                logsSlot.update((oldCopy) {
-                  oldCopy.add('Increment at ${DateTime.now()}');
-                  return oldCopy;
-                });
-              });
-            },
-            child: const Text('Increment (batched)'),
-          ),
-          const Divider(height: 32),
-          Expanded(
-            child: ListView.builder(
-              itemCount: logs.length,
-              itemBuilder: (context, index) {
-                return ListTile(title: Text(logs[index]));
-              },
-            ),
-          ),
-        ],
+        ),
       ),
     );
   }

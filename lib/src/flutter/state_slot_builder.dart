@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/widgets.dart';
 import 'package:simple_app_state/simple_app_state.dart';
 
 /// (en) A builder that can be used when you want to update a widget depending

@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/widgets.dart';
 import 'package:simple_app_state/src/core/state_slot.dart';
 
 /// (en) A stateful widget that is tied to state management and automatically
